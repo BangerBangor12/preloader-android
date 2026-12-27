@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include <jni.h>
@@ -13,7 +14,18 @@ JavaVM *GetJavaVm();
 void SetActivity(JNIEnv *env, jobject activity);
 void ClearActivity(JNIEnv *env);
 void CallActivityVoidMethod(const char *methodName);
-bool CallActivityStringMethod(const char *methodName, const std::string &value);
-pl::platform::HttpResponse HttpGetImpl(std::string_view url, int timeoutMs);
+
+bool CallActivityStringMethod(
+    const char *methodName,
+    const std::string &value
+);
+
+// New: receive a String returned by the Activity.
+std::string CallActivityStringMethod(const char *methodName);
+
+pl::platform::HttpResponse HttpGetImpl(
+    std::string_view url,
+    int timeoutMs
+);
 
 } // namespace pl::runtime
