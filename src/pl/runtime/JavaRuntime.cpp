@@ -43,6 +43,73 @@ void CallActivityVoidMethod(const char *methodName) {
     return;
   }
 
+  
+std::string CallActivityStringMethod(const char *methodName) {
+  if (!g_vm || !g_activity || !methodName) {
+    return {};
+  }
+
+  JNIEnv *env = nullptr;
+  bool attached = false;
+
+  const jint status =
+      g_vm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_4);
+
+  if (status == JNI_EDETACHED) {
+    if (!AttachCurrentThread(&env)) {
+      return {};
+    }
+    attached = true;
+  } else if (status != JNI_OK) {
+    return {};
+  }
+
+  std::string result;
+
+  jclass cls = env->GetObjectClass(g_activity);
+
+  if (cls) {
+    jmethodID mid = env->GetMethodID(
+        cls,
+        methodName,
+        "()Ljava/lang/String;"
+    );
+
+    if (mid) {
+      jstring value = static_cast<jstring>(
+          env->CallObjectMethod(g_activity, mid)
+      );
+
+      if (!env->ExceptionCheck() && value) {
+        const char *chars = env->GetStringUTFChars(value, nullptr);
+
+        if (chars) {
+          result = chars;
+          env->ReleaseStringUTFChars(value, chars);
+        }
+      }
+
+      if (value) {
+        env->DeleteLocalRef(value);
+      }
+    }
+
+    env->DeleteLocalRef(cls);
+  }
+
+  if (env->ExceptionCheck()) {
+    env->ExceptionClear();
+    result.clear();
+  }
+
+  if (attached) {
+    g_vm->DetachCurrentThread();
+  }
+
+  return result;
+}
+
+
   JNIEnv *env = nullptr;
   bool attached = false;
   const jint status =
